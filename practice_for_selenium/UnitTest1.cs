@@ -86,42 +86,36 @@ public class Tests
     }
 
     [Test]
-    public void ProfileSettingsOpen()
+    public void ProfileSettingsOpen() // Я понимаю, что этот тест тестирует только фронтенд
     {
         Authorize();
         
-        // Ждём пока элемент будет видим и по нему можно будет кликнуть. 
-        // Ищем кнопку внутри блока data-tid='ProfileMenu'
         var profileMenuButton = wait.Until(ExpectedConditions.ElementToBeClickable(By.CssSelector("[data-tid='ProfileMenu'] button")));
         profileMenuButton.Click();
 
-        // Ждём пока элемент будет видим и по нему можно будет кликнуть.
-        // Ищем любой элемент, у которого текст 'Настройки' (нормализуем пробелы для надёжности) и кликаем по нему.
-        var settingsItem = wait.Until(ExpectedConditions.ElementToBeClickable(By.XPath("//*[normalize-space(text())='Настройки']")));
+        var settingsItem = wait.Until(ExpectedConditions.ElementToBeClickable(By.CssSelector("[data-tid='Settings']")));
         settingsItem.Click();
 
-        // Ждём пока элемент будет видим и по нему можно будет кликнуть.
-        // Ищем любой элемент div, у которого текст 'Настройки' (нормализуем пробелы для надёжности).
-        var settingsHeader = wait.Until(ExpectedConditions.ElementIsVisible(
-            By.XPath("//div[normalize-space(text())='Настройки']")));
+        var settingsHeader = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector("[data-tid='ModalPageHeader']")));
 
         Assert.That(settingsHeader.Displayed, Is.True, "После клика по пункту меню должен открыться экран 'Настройки'.");
     }
 
     [Test]
-    public void VersionLinkOpensChangeLog()
+    public void VersionLinkOpensChangeLog() // Я понимаю, что этот тест тестирует только фронтенд
     {
         Authorize();
 
-        driver.Manage().Window.Maximize();
+        var sideMenuButton = wait.Until(ExpectedConditions.ElementToBeClickable(By.CssSelector("[data-tid='SidebarMenuButton']")));
+        sideMenuButton.Click();
 
-        var versionLink = wait.Until(ExpectedConditions.ElementToBeClickable(By.CssSelector("[data-tid='Version']")));
+        wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+
+        var versionLink = wait.Until(ExpectedConditions.ElementToBeClickable(By.CssSelector("[data-tid='SidePage__root'] [data-tid='Version']")));
         versionLink.Click();
 
-        var changeLogHeader = wait.Until(ExpectedConditions.ElementIsVisible(
-            By.XPath("//h1[normalize-space(text())='Журнал изменений']")));
+        var changeLogHeader = wait.Until(ExpectedConditions.ElementIsVisible(By.CssSelector("[data-tid='modal-content'] h1")));
 
-        Assert.That(changeLogHeader.Text, Does.Contain("Журнал изменений"),
-            "После клика по версии должен отображаться заголовок 'Журнал изменений'.");
+        Assert.That(changeLogHeader.Text, Does.Contain("Журнал изменений"), "После клика по версии должен отображаться заголовок 'Журнал изменений'.");
     }
 }
